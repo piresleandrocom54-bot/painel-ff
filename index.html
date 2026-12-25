@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel FF - Estudo Técnico</title>
+    <style>
+        *{margin:0;padding:0;font-family:Arial}
+        body{background:#0f0f1a;color:#fff;height:100vh;display:flex;align-items:center;justify-content:center}
+        .card{background:#18182b;padding:30px;border-radius:15px;width:340px;text-align:center}
+        h1{font-size:24px;margin-bottom:20px;color:#ff3366}
+        .status{padding:10px;border-radius:8px;margin-bottom:15px;font-weight:bold}
+        .ativado{background:#28a745}
+        .desativado{background:#dc3545}
+        button{width:100%;padding:14px;border:none;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer;background:#ff3366;color:#fff}
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Painel de Controle</h1>
+        <div id="statusBox" class="status desativado">MIRA: DESATIVADA</div>
+        <button id="btnMira">ATIVAR MIRA</button>
+    </div>
+
+    <script>
+        let ativo = false;
+        const statusBox = document.getElementById('statusBox');
+        const btn = document.getElementById('btnMira');
+
+        btn.onclick = async () => {
+            ativo = !ativo;
+            await fetch('/api/mira', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ativar: ativo})
+            });
+            atualizarStatus();
+        }
+
+        async function atualizarStatus(){
+            const res = await fetch('/api/mira');
+            const dados = await res.json();
+            if(dados.ativado){
+                statusBox.textContent = 'MIRA: ATIVADA';
+                statusBox.classList.remove('desativado');
+                statusBox.classList.add('ativado');
+                btn.textContent = 'DESATIVAR MIRA';
+            }else{
+                statusBox.textContent = 'MIRA: DESATIVADA';
+                statusBox.classList.remove('ativado');
+                statusBox.classList.add('desativado');
+                btn.textContent = 'ATIVAR MIRA';
+            }
+        }
+
+        setInterval(atualizarStatus, 2000);
+        atualizarStatus();
+    </script>
+</body>
+</html>
